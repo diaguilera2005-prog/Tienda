@@ -398,11 +398,12 @@ def login_view(request):
     if request.method == "POST":
         form = CustomLoginForm(request, data=request.POST)
         if form.is_valid():
-            login(request, form.user)
+            user = form.get_user()
+            login(request, user)
             rotate_token(request)
             messages.success(
                 request,
-                f"Bienvenido, {form.user.get_full_name() or form.user.username}.",
+                f"Bienvenido, {user.get_full_name() or user.username}.",
             )
             return redirect(next_url) if next_url else redirect("stores:catalog")
     else:

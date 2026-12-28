@@ -8,8 +8,16 @@ from .models import Order, ProductReview
 class CustomLoginForm(AuthenticationForm):
     username = forms.CharField(
         label="Usuario o correo",
-        widget=forms.TextInput(attrs={"autofocus": True, "placeholder": "Usuario"}),
+        widget=forms.TextInput(attrs={"autofocus": True, "placeholder": "Usuario o correo"}),
     )
+
+    def clean_username(self):
+        value = (self.cleaned_data.get("username") or "").strip()
+        if "@" in value:
+            user = User.objects.filter(email__iexact=value).first()
+            if user:
+                return user.get_username()
+        return value
 
 
 class RegisterForm(UserCreationForm):
