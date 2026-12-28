@@ -1,0 +1,185 @@
+{% extends "stores/base.html" %}
+{% block title %}Webpay Plus · Pedido #{{ order.pk }}{% endblock %}
+{% block content %}
+  <div class="wp-card">
+    <div class="wp-ribbon"></div>
+
+    <div class="wp-header">
+      <div class="wp-logo">webpay<span>.</span><small>transbank</small></div>
+      <span class="wp-sandbox-tag">Modo preparado · Sin cargo real</span>
+    </div>
+
+    <div class="wp-body">
+      <div class="wp-left">
+        <div class="wp-meta-row">
+          <div>
+            <small>Estás pagando en:</small>
+            <strong class="wp-merchant">{{ payment_info.business_name|default:"Comercio" }}</strong>
+            <div class="wp-sub">RUT {{ payment_info.tax_id }} · {{ payment_info.bank_name }} {{ payment_info.account_number }}</div>
+          </div>
+          <div style="text-align:right">
+            <small>Monto a pagar:</small>
+            <strong class="wp-amount">${{ order.total }}</strong>
+          </div>
+        </div>
+
+        <details class="wp-detail-box">
+          <summary>Ver detalle de compra (Pedido #{{ order.pk }})</summary>
+          <ul>
+            {% for item in order.items.all %}
+              <li><span>{{ item.product_name }} × {{ item.quantity }}</span><strong>${{ item.subtotal }}</strong></li>
+            {% endfor %}
+          </ul>
+        </details>
+
+        <div class="wp-notice">
+          Webpay detecta automáticamente si tu tarjeta es débito, crédito o prepago al validar.
+        </div>
+
+        <form method="post" class="wp-channel-form">
+          {% csrf_token %}
+          <p class="wp-label">Selecciona tu medio de pago:</p>
+
+          <button type="submit" name="channel" value="cards" class="wp-option {% if channel == 'cards' %}is-active{% endif %}">
+            <input type="hidden" name="action" value="select_channel">
+            <span>
+              <strong>Tarjetas</strong>
+              <small>Crédito, Débito, Prepago</small>
+            </span>
+          </button>
+
+          <button type="submit" name="channel" value="onepay" class="wp-option {% if channel == 'onepay' %}is-active{% endif %}">
+            <input type="hidden" name="action" value="select_channel">
+            <span>
+              <strong>Onepay</strong>
+              <small>y otras billeteras digitales</small>
+            </span>
+          </button>
+        </form>
+
+        <form method="post" style="margin-top:16px">
+          {% csrf_token %}
+          <button type="submit" name="action" value="cancel" class="wp-cancel-link">
+            Anular compra y volver
+          </button>
+        </form>
+      </div>
+
+      <div class="wp-right">
+        {% if errors %}
+          <div class="wp-errors">
+            {% for err in errors %}
+              <div>{{ err }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if step == "method" %}
+          <h3>Elige cómo continuar</h3>
+          <p class="wp-sub">Selecciona <strong>Tarjetas</strong> o <strong>Onepay</strong> a la izquierda para habilitar el formulario.</p>
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="channel" value="{{ channel }}">
+            <button type="submit" name="action" value="select_channel" class="wp-btn-primary">
+              Continuar
+            </button>
+          </form>
+        {% elif channel == "cards" %}
+          <h3>Ingresa los datos de tu tarjeta:</h3>
+
+          <div class="wp-preview">
+            <div class="wp-preview-top">Destino: {{ payment_info.business_name }}</div>
+            <div class="wp-preview-num" id="wpPreviewNum">{{ form_data.card_number|default:"XXXX XXXX XXXX XXXX" }}</div>
+            <div class="wp-preview-foot">
+              <span id="wpPreviewHolder">{{ form_data.card_holder|default:"TITULAR" }}</span>
+              <span id="wpPreviewExp">{{ form_data.card_exp|default:"MM/AA" }}</span>
+            </div>
+          </div>
+
+          <form method="post" id="wpCardForm" novalidate>
+            {% csrf_token %}
+            <label class="wp-field">
+              <span>Titular de la tarjeta</span>
+              <input type="text" name="card_holder" id="wpHolder" value="{{ form_data.card_holder }}" placeholder="Nombre y apellido" required>
+            </label>
+
+            <label class="wp-field">
+              <span>Número de tarjeta</span>
+              <input type="text" name="card_number" id="wpNumber" value="{{ form_data.card_number }}" inputmode="numeric" maxlength="23" placeholder="XXXX XXXX XXXX XXXX" required>
+            </label>
+
+            <div class="wp-row-2">
+              <label class="wp-field">
+                <span>Vencimiento</span>
+                <input type="text" name="card_exp" id="wpExp" value="{{ form_data.card_exp }}" inputmode="numeric" maxlength="5" placeholder="MM/AA" required>
+              </label>
+              <label class="wp-field">
+                <span>CVV</span>
+                <input type="password" name="card_cvv" id="wpCvv" value="{{ form_data.card_cvv }}" inputmode="numeric" maxlength="4" placeholder="123" required>
+              </label>
+            </div>
+
+            <button type="submit" name="action" value="confirm" class="wp-btn-primary">
+              Continuar
+            </button>
+            <button type="submit" name="action" value="back_to_method" class="wp-btn-secondary">
+              Cambiar medio
+            </button>
+          </form>
+        {% else %}
+          <h3>Pagar con Onepay / billetera</h3>
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <label class="wp-field">
+              <span>Correo o celular asociado</span>
+              <input type="text" name="wallet_contact" value="{{ form_data.wallet_contact }}" placeholder="correo@ejemplo.com o +569..." required>
+            </label>
+            <button type="submit" name="action" value="confirm" class="wp-btn-primary">
+              Continuar con Onepay
+            </button>
+            <button type="submit" name="action" value="back_to_method" class="wp-btn-secondary">
+              Cambiar medio
+            </button>
+          </form>
+        {% endif %}
+
+        <div class="wp-brands">
+          <span>VISA</span><span>Mastercard</span><span>AMEX</span><span>Redcompra</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const num = document.getElementById("wpNumber");
+      const holder = document.getElementById("wpHolder");
+      const exp = document.getElementById("wpExp");
+      const pNum = document.getElementById("wpPreviewNum");
+      const pHolder = document.getElementById("wpPreviewHolder");
+      const pExp = document.getElementById("wpPreviewExp");
+
+      if (num && pNum) {
+        num.addEventListener("input", () => {
+          const digits = num.value.replace(/\D/g, "").slice(0, 19);
+          const grouped = digits.replace(/(.{4})/g, "$1 ").trim();
+          num.value = grouped;
+          pNum.textContent = grouped || "XXXX XXXX XXXX XXXX";
+        });
+      }
+      if (holder && pHolder) {
+        holder.addEventListener("input", () => {
+          pHolder.textContent = (holder.value || "TITULAR").toUpperCase();
+        });
+      }
+      if (exp && pExp) {
+        exp.addEventListener("input", () => {
+          let v = exp.value.replace(/\D/g, "").slice(0, 4);
+          if (v.length >= 3) v = v.slice(0, 2) + "/" + v.slice(2);
+          exp.value = v;
+          pExp.textContent = v || "MM/AA";
+        });
+      }
+    })();
+  </script>
+{% endblock %}

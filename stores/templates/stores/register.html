@@ -1,0 +1,50 @@
+{% extends "stores/base.html" %}
+{% block title %}Crear cuenta{% endblock %}
+{% block content %}
+  <div class="box auth-box">
+    <h1>Crear cuenta</h1>
+    <form method="post">
+      {% csrf_token %}
+      {% if next %}
+        <input type="hidden" name="next" value="{{ next }}">
+      {% endif %}
+      {{ form.non_field_errors }}
+
+      <p>
+        {{ form.username.label_tag }}
+        {{ form.username }}
+        {{ form.username.errors }}
+      </p>
+      <p>
+        {{ form.first_name.label_tag }}
+        {{ form.first_name }}
+        {{ form.first_name.errors }}
+      </p>
+      <p>
+        {{ form.email.label_tag }}
+        {{ form.email }}
+        {{ form.email.errors }}
+      </p>
+      <p>
+        {{ form.password1.label_tag }}
+        {{ form.password1 }}
+        {{ form.password1.errors }}
+      </p>
+      <p>
+        {{ form.password2.label_tag }}
+        {{ form.password2 }}
+        {{ form.password2.errors }}
+      </p>
+      <p>
+        {{ form.admin_secret_key.label_tag }}
+        {{ form.admin_secret_key }}
+        {{ form.admin_secret_key.errors }}
+      </p>
+
+      <button class="btn" style="width:100%" type="submit">Registrarse</button>
+    </form>
+    <p style="margin-top:14px;text-align:center;color:var(--muted)">
+      ¿Ya tienes cuenta? <a href="{% url 'stores:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Inicia sesión</a>
+    </p>
+  </div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "stores/base.html" %}
+{% block title %}Pago y envío{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <div>
+      <span class="badge">Finalizar compra</span>
+      <h1 style="margin:6px 0 0">Apartado de pago y envío</h1>
+    </div>
+    <a class="btn btn-ghost" href="{% url 'stores:cart' %}">Volver al carrito</a>
+  </div>
+
+  <div class="checkout-layout">
+    <div class="box">
+      <h2>1. Datos de envío y medio de pago</h2>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <div class="form-grid">
+          <p>{{ form.full_name.label_tag }} {{ form.full_name }} {{ form.full_name.errors }}</p>
+          <p>{{ form.email.label_tag }} {{ form.email }} {{ form.email.errors }}</p>
+          <p>{{ form.phone.label_tag }} {{ form.phone }} {{ form.phone.errors }}</p>
+          <p>{{ form.region.label_tag }} {{ form.region }} {{ form.region.errors }}</p>
+          <p>{{ form.city.label_tag }} {{ form.city }} {{ form.city.errors }}</p>
+          <p class="full">{{ form.address.label_tag }} {{ form.address }} {{ form.address.errors }}</p>
+        </div>
+
+        <fieldset class="pay-methods">
+          <legend>Selecciona cómo pagarás (pasarela en modo preparado)</legend>
+          {{ form.payment_method }}
+          {{ form.payment_method.errors }}
+        </fieldset>
+
+        <button class="btn btn-lg" type="submit">Ir a pagar · ${{ total }}</button>
+      </form>
+    </div>
+
+    <aside class="box sticky-summary">
+      <h2>A quién le pagas</h2>
+      <dl class="payee-list">
+        <dt>Comercio</dt><dd>{{ payment_info.business_name }}</dd>
+        <dt>RUT / ID fiscal</dt><dd>{{ payment_info.tax_id }}</dd>
+        <dt>Contacto pagos</dt><dd>{{ payment_info.support_email }}</dd>
+        <dt>Banco / Cuenta</dt><dd>{{ payment_info.bank_name }} · {{ payment_info.account_type }} {{ payment_info.account_number }}</dd>
+      </dl>
+
+      <hr class="sep">
+      <h3>Resumen del carrito</h3>
+      <ul class="summary-items">
+        {% for item in items %}
+          <li>
+            <span>{{ item.product.name }} × {{ item.qty }}</span>
+            <strong>${{ item.subtotal }}</strong>
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="summary-total">
+        <span>Total ({{ payment_info.currency|default:"CLP" }})</span>
+        <strong>${{ total }}</strong>
+      </div>
+    </aside>
+  </div>
+{% endblock %}

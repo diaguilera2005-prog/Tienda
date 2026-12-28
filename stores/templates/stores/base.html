@@ -1,0 +1,91 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Tienda Electrónica{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'stores/styles.css' %}">
+</head>
+<body class="tech-body">
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-left">
+      <details class="menu-drawer">
+        <summary class="burger-btn" aria-label="Abrir menú de categorías y navegación">
+          <span></span><span></span><span></span>
+        </summary>
+        <div class="drawer-panel">
+          <div class="drawer-title">Categorías</div>
+          <a href="{% url 'stores:catalog' %}">Todo el catálogo</a>
+          <a href="{% url 'stores:catalog' %}?q=escritorio">Computadora de escritorio</a>
+          <a href="{% url 'stores:catalog' %}?q=tv">TV</a>
+          <a href="{% url 'stores:catalog' %}?q=juegos">Juegos</a>
+          <a href="{% url 'stores:catalog' %}?q=accesorios">Accesorios</a>
+          <a href="{% url 'stores:catalog' %}?q=consola">Consolas &amp; Gaming</a>
+          <a href="{% url 'stores:catalog' %}?q=iphone">Smartphones</a>
+          <a href="{% url 'stores:catalog' %}?q=notebook">Laptops &amp; PC</a>
+          <a href="{% url 'stores:catalog' %}?q=audio">Audio</a>
+          <hr class="sep">
+          <div class="drawer-title">Cuenta</div>
+          {% if user.is_authenticated %}
+            <a href="{% url 'stores:profile_orders' %}">Mis compras</a>
+            {% if user.is_staff %}
+              <a href="{% url 'panel:dashboard' %}">Panel admin</a>
+            {% endif %}
+          {% else %}
+            <a href="{% url 'stores:login' %}">Iniciar sesión</a>
+            <a href="{% url 'stores:register' %}">Crear cuenta</a>
+          {% endif %}
+        </div>
+      </details>
+
+      <a class="brand" href="{% url 'stores:catalog' %}">Tienda</a>
+    </div>
+
+    <form class="search-form" method="get" action="{% url 'stores:catalog' %}">
+      <input type="search" name="q" value="{{ q|default:'' }}" placeholder="Buscar consola, laptop, audio...">
+      <button class="btn btn-sm" type="submit">Buscar</button>
+    </form>
+
+    <nav class="header-nav">
+      <a href="{% url 'stores:catalog' %}">Catálogo</a>
+      <a href="{% url 'stores:cart' %}">Carrito</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'stores:profile_orders' %}">Mis compras</a>
+        {% if user.is_staff %}
+          <a href="{% url 'panel:dashboard' %}">Panel admin</a>
+        {% endif %}
+        <form class="inline" method="post" action="{% url 'stores:logout' %}">
+          {% csrf_token %}
+          <button class="btn btn-ghost btn-sm" type="submit">Salir</button>
+        </form>
+      {% else %}
+        <a class="btn btn-sm" href="{% url 'stores:login' %}">Ingresar</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  {% block hero %}{% endblock %}
+
+  <main class="container">
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li>{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <script>
+    document.addEventListener("click", (e) => {
+      document.querySelectorAll("details.menu-drawer[open]").forEach((d) => {
+        if (!d.contains(e.target)) d.removeAttribute("open");
+      });
+    });
+  </script>
+</body>
+</html>

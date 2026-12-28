@@ -1,0 +1,44 @@
+{% extends "stores/base.html" %}
+{% block title %}Gestionar pedido #{{ order.pk }}{% endblock %}
+{% block content %}
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+    <h1>Gestionar pedido #{{ order.pk }}</h1>
+    <a class="btn btn-secondary" href="{% url 'panel:dashboard' %}">Volver al panel</a>
+  </div>
+
+  <div class="checkout-layout">
+    <div class="box">
+      <h2>Estado y envío</h2>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {{ form.as_p }}
+        <button class="btn" type="submit">Guardar cambios de envío</button>
+      </form>
+    </div>
+
+    <aside class="box sticky-summary">
+      <h2>Resumen del pedido</h2>
+      <dl class="payee-list">
+        <dt>Cliente</dt><dd>{{ order.full_name }} ({{ order.user.username }})</dd>
+        <dt>Correo</dt><dd>{{ order.email }}</dd>
+        <dt>Teléfono</dt><dd>{{ order.phone }}</dd>
+        <dt>Dirección</dt><dd>{{ order.address }}, {{ order.city }}, {{ order.region }}</dd>
+        <dt>Medio de pago</dt><dd>{{ order.get_payment_method_display }}</dd>
+        <dt>Estado actual</dt><dd><span class="badge">{{ order.get_status_display }}</span></dd>
+        <dt>Total</dt><dd><strong>${{ order.total }}</strong></dd>
+      </dl>
+
+      <hr class="sep">
+      <h3>Productos</h3>
+      <ul class="summary-items">
+        {% for item in order.items.all %}
+          <li>
+            <span>{{ item.product_name }} × {{ item.quantity }}</span>
+            <strong>${{ item.subtotal }}</strong>
+          </li>
+        {% endfor %}
+      </ul>
+    </aside>
+  </div>
+{% endblock %}

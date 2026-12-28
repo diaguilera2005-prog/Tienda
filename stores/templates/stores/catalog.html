@@ -1,0 +1,89 @@
+{% extends "stores/base.html" %}
+{% block title %}Catálogo · Tienda{% endblock %}
+
+{% block hero %}
+  <section class="hero-banner">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <span class="hero-pill">Tecnología · Despacho rápido</span>
+      <h1>Hardware, gaming y ecosistema digital en un solo lugar</h1>
+      <p>Explora stock disponible, compara reseñas verificadas y paga con Webpay Plus en modo preparado.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#productos">Explorar productos</a>
+        <a class="btn btn-ghost-light" href="{% url 'stores:cart' %}">Ir al carrito</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block content %}
+  {% with active_key=active_category|default:q|default:""|lower %}
+    <div class="category-strip" role="navigation" aria-label="Categorías rápidas">
+      <a class="cat-chip {% if not active_key %}is-active{% endif %}" href="{% url 'stores:catalog' %}">Todos</a>
+      <a class="cat-chip {% if active_key == 'escritorio' %}is-active{% endif %}" href="{% url 'stores:catalog' %}?cat=escritorio">Computadores de escritorio</a>
+      <a class="cat-chip {% if active_key == 'tv' %}is-active{% endif %}" href="{% url 'stores:catalog' %}?cat=tv">TV</a>
+      <a class="cat-chip {% if active_key == 'juegos' %}is-active{% endif %}" href="{% url 'stores:catalog' %}?cat=juegos">Juegos</a>
+      <a class="cat-chip {% if active_key == 'accesorios' %}is-active{% endif %}" href="{% url 'stores:catalog' %}?cat=accesorios">Accesorios</a>
+      <a class="cat-chip {% if active_key == 'consolas' or active_key == 'consola' %}is-active{% endif %}" href="{% url 'stores:catalog' %}?cat=consolas">Consolas</a>
+      <a class="cat-chip {% if active_key == 'smartphones' or active_key == 'iphone' %}is-active{% endif %}" href="{% url 'stores:catalog' %}?cat=smartphones">Smartphones</a>
+      <a class="cat-chip {% if active_key == 'notebooks' or active_key == 'notebook' %}is-active{% endif %}" href="{% url 'stores:catalog' %}?cat=notebooks">Notebooks</a>
+      <a class="cat-chip {% if active_key == 'audio' %}is-active{% endif %}" href="{% url 'stores:catalog' %}?cat=audio">Audio</a>
+    </div>
+  {% endwith %}
+
+  <div id="productos" class="page-header">
+    <div>
+      <h2 style="margin:0">
+        {% if active_label %}
+          {{ active_label }}
+        {% elif q %}
+          Resultados para "{{ q }}"
+        {% else %}
+          Productos destacados
+        {% endif %}
+      </h2>
+    </div>
+    {% if q or active_category %}
+      <a class="btn btn-ghost btn-sm" href="{% url 'stores:catalog' %}">Limpiar filtro</a>
+    {% endif %}
+  </div>
+
+  {% if products %}
+    <div class="grid centered-grid">
+      {% for item in products %}
+        {% with product=item.product category_label=item.category_label %}
+          <article class="card">
+            <a class="thumb" href="{% url 'stores:product_detail' product.slug %}">
+              {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}">
+              {% else %}
+                <span>Sin imagen</span>
+              {% endif %}
+            </a>
+            <div class="card-body">
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                {% if category_label %}
+                  <span class="badge">{{ category_label }}</span>
+                {% endif %}
+                <span class="badge">Stock: {{ product.stock }}</span>
+              </div>
+              <a class="card-title" href="{% url 'stores:product_detail' product.slug %}">{{ product.name }}</a>
+              <div class="price">${{ product.price }}</div>
+              <form method="post" action="{% url 'stores:cart_add' product.pk %}" style="margin-top:auto">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button class="btn" style="width:100%" type="submit">Agregar al carrito</button>
+              </form>
+            </div>
+          </article>
+        {% endwith %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="box" style="text-align:center;padding:36px 20px">
+      <h3>No encontramos productos</h3>
+      <p style="color:var(--muted)">Prueba con otro término o revisa todas las categorías.</p>
+      <a class="btn" href="{% url 'stores:catalog' %}">Ver todo</a>
+    </div>
+  {% endif %}
+{% endblock %}

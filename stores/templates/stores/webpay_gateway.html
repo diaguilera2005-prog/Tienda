@@ -1,0 +1,48 @@
+{% extends "stores/base.html" %}
+{% block title %}Webpay Plus · Pedido #{{ order.pk }}{% endblock %}
+{% block content %}
+  <div class="webpay-shell box">
+    <div class="webpay-top">
+      <div>
+        <span class="badge">Webpay Plus · Preparado para SDK</span>
+        <h1 style="margin:8px 0 4px">Confirmación de pago</h1>
+        <p style="color:var(--muted);margin:0">Orden #{{ order.pk }} · {{ order.full_name }}</p>
+      </div>
+      <div class="webpay-amount">
+        <small>Monto a pagar</small>
+        <strong>${{ order.total }} {{ payment_info.currency|default:"CLP" }}</strong>
+      </div>
+    </div>
+
+    <hr class="sep">
+
+    <div class="checkout-layout">
+      <div>
+        <h3>Datos del comercio receptor</h3>
+        <dl class="payee-list">
+          <dt>Razón social</dt><dd>{{ payment_info.business_name }}</dd>
+          <dt>RUT comercio</dt><dd>{{ payment_info.tax_id }}</dd>
+          <dt>Correo soporte</dt><dd>{{ payment_info.support_email }}</dd>
+          <dt>Cuenta respaldo</dt><dd>{{ payment_info.bank_name }} · {{ payment_info.account_number }}</dd>
+        </dl>
+      </div>
+      <div>
+        <h3>Entrega</h3>
+        <p style="margin:0 0 6px">{{ order.address }}</p>
+        <p style="margin:0;color:var(--muted)">{{ order.city }}, {{ order.region }} · {{ order.phone }}</p>
+      </div>
+    </div>
+
+    <hr class="sep">
+
+    <form method="post" class="webpay-actions">
+      {% csrf_token %}
+      <button class="btn btn-lg" type="submit" name="action" value="confirm">
+        Continuar y registrar comprobante Webpay
+      </button>
+      <button class="btn btn-ghost" type="submit" name="action" value="cancel">
+        Cancelar orden
+      </button>
+    </form>
+  </div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "stores/base.html" %}
+{% block title %}Mis compras{% endblock %}
+{% block content %}
+  <h1>Mis compras y seguimiento</h1>
+  {% for order in orders %}
+    <div class="box">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>Pedido #{{ order.pk }}</strong>
+        <span class="badge">{{ order.get_status_display }}</span>
+      </div>
+      <p>Fecha: {{ order.created_at|date:"d/m/Y H:i" }} · Total: ${{ order.total }}</p>
+      <p>Código de seguimiento: <strong>{{ order.tracking_code|default:"Pendiente de asignar" }}</strong></p>
+      <ul>
+        {% for item in order.items.all %}
+          <li>{{ item.product_name }} × {{ item.quantity }} (${{ item.subtotal }})</li>
+        {% endfor %}
+      </ul>
+      <a class="btn btn-secondary" href="{% url 'stores:order_detail' order.pk %}">Ver detalle</a>
+    </div>
+  {% empty %}
+    <p>Aún no tienes compras registradas.</p>
+  {% endfor %}
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "stores/base.html" %}
+{% block title %}Carrito de compras{% endblock %}
+{% block content %}
+  <div class="page-header">
+    <h1>Tu carrito</h1>
+    <a class="btn btn-ghost" href="{% url 'stores:catalog' %}">Seguir comprando</a>
+  </div>
+
+  {% if items %}
+    <div class="checkout-layout">
+      <div class="box">
+        <table>
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Precio</th>
+              <th>Cantidad</th>
+              <th>Subtotal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+              <tr>
+                <td>
+                  <a class="card-title" href="{% url 'stores:product_detail' item.product.slug %}">
+                    {{ item.product.name }}
+                  </a>
+                </td>
+                <td>${{ item.product.price }}</td>
+                <td>
+                  <form method="post" action="{% url 'stores:cart_update' item.product.pk %}" class="inline-qty">
+                    {% csrf_token %}
+                    <input type="number" name="qty" value="{{ item.qty }}" min="0" max="{{ item.product.stock }}" style="width:72px">
+                    <button class="btn btn-ghost btn-sm" type="submit">Actualizar</button>
+                  </form>
+                </td>
+                <td><strong>${{ item.subtotal }}</strong></td>
+                <td>
+                  <form method="post" action="{% url 'stores:cart_update' item.product.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="qty" value="0">
+                    <button class="btn btn-danger btn-sm" type="submit">Quitar</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <aside class="box sticky-summary">
+        <h2>Resumen</h2>
+        <div class="summary-total" style="border-top:0;padding-top:0">
+          <span>Total estimado</span>
+          <strong>${{ total }}</strong>
+        </div>
+        <p style="color:var(--muted);font-size:0.9rem">
+          En el siguiente paso verás los datos del comercio y podrás continuar a Webpay Plus.
+        </p>
+        <a class="btn btn-lg" href="{% url 'stores:checkout' %}">Ir a pagar</a>
+      </aside>
+    </div>
+  {% else %}
+    <div class="box" style="text-align:center;padding:40px 20px">
+      <h2>Tu carrito está vacío</h2>
+      <p style="color:var(--muted)">Explora el catálogo para agregar productos.</p>
+      <a class="btn" href="{% url 'stores:catalog' %}">Ver catálogo</a>
+    </div>
+  {% endif %}
+{% endblock %}

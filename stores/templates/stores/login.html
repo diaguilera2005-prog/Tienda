@@ -1,0 +1,33 @@
+{% extends "stores/base.html" %}
+{% block title %}Iniciar sesión{% endblock %}
+{% block content %}
+  <div class="box auth-box">
+    <h1>Iniciar sesión</h1>
+    <form method="post" action="{% url 'stores:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">
+      {% csrf_token %}
+      {% if next %}
+        <input type="hidden" name="next" value="{{ next }}">
+      {% endif %}
+      {% if form.non_field_errors %}
+        <ul class="messages">
+          {% for err in form.non_field_errors %}<li>{{ err }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+      <p>
+        {{ form.identifier.label_tag }}
+        {{ form.identifier }}
+        {{ form.identifier.errors }}
+      </p>
+      <p>
+        {{ form.password.label_tag }}
+        {{ form.password }}
+        {{ form.password.errors }}
+      </p>
+      <button class="btn" type="submit" style="width:100%">Entrar</button>
+    </form>
+    <p style="margin-top:14px">
+      ¿No tienes cuenta?
+      <a href="{% url 'stores:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Crear cuenta</a>
+    </p>
+  </div>
+{% endblock %}

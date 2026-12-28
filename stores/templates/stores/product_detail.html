@@ -1,0 +1,379 @@
+{% extends "stores/base.html" %}
+{% block title %}{{ product.name }} · Tienda{% endblock %}
+{% block content %}
+  <nav class="breadcrumb">
+    <a href="{% url 'stores:catalog' %}">Catálogo</a>
+    <span>/</span>
+    <span>{{ product.name }}</span>
+  </nav>
+
+  <section class="pdp-card">
+    <div class="pdp-gallery">
+      {% if gallery %}
+        <div class="pdp-thumbs" id="pdpThumbs">
+          {% for item in gallery %}
+            <button type="button" class="pdp-thumb {% if forloop.first %}is-active{% endif %}" data-index="{{ forloop.counter0 }}" aria-label="Ver imagen {{ forloop.counter }}">
+              <img src="{{ item.url }}" alt="{{ item.alt }}">
+            </button>
+          {% endfor %}
+        </div>
+
+        <div class="pdp-stage-wrap">
+          <div class="pdp-stage" id="pdpStage" data-zoom="2.1">
+            <img id="pdpMainImg" src="{{ gallery.0.url }}" alt="{{ gallery.0.alt }}">
+            <div class="pdp-lens" id="pdpLens" aria-hidden="true"></div>
+            {% if gallery|length > 1 %}
+              <button type="button" class="pdp-nav prev" id="pdpPrev" aria-label="Imagen anterior">‹</button>
+              <button type="button" class="pdp-nav next" id="pdpNext" aria-label="Siguiente imagen">›</button>
+            {% endif %}
+            <button type="button" class="pdp-expand" id="pdpExpand" title="Ampliar">⤢</button>
+          </div>
+
+          {% if gallery|length > 1 %}
+            <div class="pdp-dots" id="pdpDots">
+              {% for item in gallery %}
+                <button type="button" class="{% if forloop.first %}is-active{% endif %}" data-index="{{ forloop.counter0 }}"></button>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      {% else %}
+        <div class="pdp-stage pdp-empty">Sin imagen</div>
+      {% endif %}
+    </div>
+
+    <div class="pdp-info">
+      <div class="pdp-meta-top">
+        <span class="badge">Stock: {{ product.stock }}</span>
+        <span class="pdp-sku">SKU {{ product.pk|stringformat:"08d" }}</span>
+        {% if avg_rating %}
+          <span class="pdp-rating">★ {{ avg_rating|floatformat:1 }} ({{ reviews|length }})</span>
+        {% endif %}
+      </div>
+
+      <h1 class="pdp-title">{{ product.name }}</h1>
+      <div class="pdp-price">${{ product.price }}</div>
+
+      <form method="post" action="{% url 'stores:cart_add' product.pk %}" class="pdp-actions">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <label class="pdp-qty">
+          <span>Cantidad</span>
+          <input type="number" id="pdpQty" name="qty" value="1" min="1" max="{{ product.stock }}">
+        </label>
+        <button class="btn pdp-btn-cart" type="submit">Agregar al carrito</button>
+        <button class="btn btn-lg pdp-btn-buy" type="submit" name="next" value="{% url 'stores:checkout' %}">
+          Comprar ahora
+        </button>
+      </form>
+
+      <div class="shipping-box">
+        <div class="shipping-head">
+          <strong>Entrega y despacho</strong>
+          <span id="shippingZoneLabel" class="shipping-zone">RM · Santiago</span>
+        </div>
+
+        <ul class="shipping-ref-list">
+          <li>
+            <div>
+              <strong>Retiro en tienda</strong>
+              <small>Sucursal central y puntos habilitados</small>
+            </div>
+            <span class="ship-tag ok">Disponible</span>
+          </li>
+          <li>
+            <div>
+              <strong>Despacho Express</strong>
+              <small id="shipExpressWindow">Hoy / Mañana · 09:00 a 21:00 hrs</small>
+            </div>
+            <span class="ship-tag ok" id="shipExpressEta">24–48 hrs</span>
+          </li>
+          <li>
+            <div>
+              <strong>Envío Estándar</strong>
+              <small id="shipStandardWindow">Cobertura nacional con seguimiento</small>
+            </div>
+            <span class="ship-tag neutral" id="shipStandardEta">2–5 días hábiles</span>
+          </li>
+        </ul>
+
+        <div class="shipping-sim">
+          <div class="shipping-sim-row">
+            <select id="simZone" aria-label="Selecciona zona o región">
+              <option value="rm" data-min="1" data-max="2" data-cost="Gratis" data-label="RM · Santiago">Región Metropolitana (Santiago)</option>
+              <option value="centro" data-min="2" data-max="4" data-cost="$4.990" data-label="Zona Centro (Valparaíso / O'Higgins)">Valparaíso / O'Higgins / Maule</option>
+              <option value="sur" data-min="3" data-max="6" data-cost="$6.990" data-label="Zona Sur (Biobío / Araucanía / Los Lagos)">Biobío / Araucanía / Los Lagos</option>
+              <option value="norte" data-min="4" data-max="7" data-cost="$7.990" data-label="Zona Norte (Coquimbo / Antofagasta / Tarapacá)">Norte (Coquimbo a Arica)</option>
+            </select>
+            <input type="text" id="simComuna" placeholder="Comuna o código postal (opcional)">
+            <button type="button" class="btn btn-sm" id="simBtn">Calcular</button>
+          </div>
+          <div class="shipping-sim-result" id="simResult">
+            Selecciona tu zona y pulsa <strong>Calcular</strong> para estimar la fecha de llegada.
+          </div>
+        </div>
+      </div>
+
+      <details class="pdp-accordion">
+        <summary>Cambios y devoluciones</summary>
+        <p>Garantía legal y cambios hasta 10 días corridos desde la recepción con el producto sellado o en perfecto estado.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="tech-sheet-card" id="especificaciones">
+    <div class="tech-sheet-grid">
+      <div class="tech-desc-col">
+        <h2 class="section-bar-title">Descripción</h2>
+        <h3 class="tech-product-name">{{ product.name }}</h3>
+        <div class="tech-desc-text" id="techDescText">
+          {% if clean_description %}
+            {{ clean_description|linebreaksbr }}
+          {% else %}
+            <p>Producto disponible en catálogo con garantía oficial y despacho verificado.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="tech-specs-col">
+        {% if specs_sections %}
+          {% for sec in specs_sections %}
+            <div class="spec-group">
+              <h3 class="spec-group-title">{{ sec.title }}</h3>
+              <table class="specs-table">
+                <tbody>
+                  {% for k, v in sec.rows %}
+                    <tr>
+                      <th>{{ k }}</th>
+                      <td>{{ v }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endfor %}
+        {% else %}
+          <h2 class="section-bar-title">Especificaciones técnicas</h2>
+          <p style="color:var(--muted);margin:0">
+            Aún no se han cargado especificaciones técnicas para este producto.
+          </p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="tech-sheet-footer">
+      <button type="button" class="btn btn-ghost" id="toggleSpecsBtn">Ver más información</button>
+    </div>
+  </section>
+
+  <section class="box" style="margin-top:24px">
+    <h2>Reseñas de compradores</h2>
+    {% if user.is_authenticated and has_purchased %}
+      <form method="post" style="margin-bottom:18px">
+        {% csrf_token %}
+        {{ review_form.as_p }}
+        <button class="btn" type="submit" name="submit_review">Guardar reseña</button>
+      </form>
+    {% elif user.is_authenticated %}
+      <p style="color:var(--muted)">Solo los compradores verificados pueden dejar una reseña.</p>
+    {% else %}
+      <p style="color:var(--muted)"><a href="{% url 'stores:login' %}?next={{ request.path }}">Inicia sesión</a> para reseñar.</p>
+    {% endif %}
+
+    {% for rev in reviews %}
+      <div class="review-item">
+        <strong>{{ rev.user.username }}</strong> · <span>★ {{ rev.rating }}/5</span>
+        {% if rev.comment %}<p style="margin:6px 0 0">{{ rev.comment }}</p>{% endif %}
+      </div>
+    {% empty %}
+      <p style="color:var(--muted)">Aún no hay reseñas.</p>
+    {% endfor %}
+  </section>
+
+  {% if similar_products %}
+    <section class="box" style="margin-top:20px">
+      <div class="carousel-head">
+        <h2 style="margin:0">Productos similares</h2>
+        <div class="carousel-controls">
+          <button type="button" class="btn btn-ghost btn-sm" id="simPrev">‹</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="simNext">›</button>
+        </div>
+      </div>
+      <div class="carousel-viewport" id="simViewport">
+        <div class="carousel-track" id="simTrack">
+          {% for sp in similar_products %}
+            <a class="carousel-card" href="{% url 'stores:product_detail' sp.slug %}">
+              <div class="thumb">
+                {% if sp.image %}
+                  <img src="{{ sp.image.url }}" alt="{{ sp.name }}">
+                {% else %}
+                  <span>Sin imagen</span>
+                {% endif %}
+              </div>
+              <div class="carousel-title">{{ sp.name }}</div>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  <div class="pdp-lightbox" id="pdpLightbox" hidden>
+    <button type="button" class="pdp-lightbox-close" id="pdpClose">✕</button>
+    <img id="pdpLightboxImg" src="" alt="">
+  </div>
+
+  <script>
+    (function () {
+      const slides = [
+        {% for item in gallery %}{ url: "{{ item.url|escapejs }}", alt: "{{ item.alt|escapejs }}" }{% if not forloop.last %},{% endif %}{% endfor %}
+      ];
+      const stage = document.getElementById("pdpStage");
+      const img = document.getElementById("pdpMainImg");
+      const lens = document.getElementById("pdpLens");
+      const thumbs = [...document.querySelectorAll(".pdp-thumb")];
+      const dots = [...document.querySelectorAll("#pdpDots button")];
+      const prev = document.getElementById("pdpPrev");
+      const next = document.getElementById("pdpNext");
+      const expand = document.getElementById("pdpExpand");
+      const lightbox = document.getElementById("pdpLightbox");
+      const lightboxImg = document.getElementById("pdpLightboxImg");
+      const closeBtn = document.getElementById("pdpClose");
+
+      if (stage && img && slides.length) {
+        let idx = 0;
+        let timer = null;
+        const zoom = Number(stage.dataset.zoom || 2.1);
+
+        function renderSlide(i) {
+          idx = (i + slides.length) % slides.length;
+          img.src = slides[idx].url;
+          img.alt = slides[idx].alt;
+          if (lens) lens.style.backgroundImage = `url("${slides[idx].url}")`;
+          thumbs.forEach((el, k) => el.classList.toggle("is-active", k === idx));
+          dots.forEach((el, k) => el.classList.toggle("is-active", k === idx));
+        }
+
+        function startAuto() {
+          stopAuto();
+          if (slides.length > 1) timer = setInterval(() => renderSlide(idx + 1), 3800);
+        }
+        function stopAuto() {
+          if (timer) clearInterval(timer);
+          timer = null;
+        }
+
+        thumbs.forEach((btn) => btn.addEventListener("click", () => { renderSlide(Number(btn.dataset.index)); startAuto(); }));
+        dots.forEach((btn) => btn.addEventListener("click", () => { renderSlide(Number(btn.dataset.index)); startAuto(); }));
+        if (prev) prev.addEventListener("click", () => { renderSlide(idx - 1); startAuto(); });
+        if (next) next.addEventListener("click", () => { renderSlide(idx + 1); startAuto(); });
+
+        stage.addEventListener("mouseenter", () => {
+          stopAuto();
+          if (lens && window.matchMedia("(hover: hover)").matches && img.naturalWidth > 0) {
+            lens.style.display = "block";
+            lens.style.backgroundImage = `url("${slides[idx].url}")`;
+            lens.style.backgroundSize = `${stage.clientWidth * zoom}px ${stage.clientHeight * zoom}px`;
+          }
+        });
+
+        stage.addEventListener("mousemove", (e) => {
+          if (!lens || lens.style.display !== "block") return;
+          const rect = stage.getBoundingClientRect();
+          const x = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
+          const y = Math.max(0, Math.min(e.clientY - rect.top, rect.height));
+          const lw = lens.offsetWidth / 2;
+          const lh = lens.offsetHeight / 2;
+          lens.style.left = `${Math.max(0, Math.min(x - lw, rect.width - lens.offsetWidth))}px`;
+          lens.style.top = `${Math.max(0, Math.min(y - lh, rect.height - lens.offsetHeight))}px`;
+          const bx = (x / rect.width) * stage.clientWidth * zoom - lw;
+          const by = (y / rect.height) * stage.clientHeight * zoom - lh;
+          lens.style.backgroundPosition = `-${bx}px -${by}px`;
+        });
+
+        stage.addEventListener("mouseleave", () => {
+          if (lens) lens.style.display = "none";
+          startAuto();
+        });
+
+        if (expand && lightbox && lightboxImg) {
+          expand.addEventListener("click", () => { stopAuto(); lightboxImg.src = slides[idx].url; lightbox.hidden = false; });
+          closeBtn.addEventListener("click", () => { lightbox.hidden = true; startAuto(); });
+          lightbox.addEventListener("click", (e) => { if (e.target === lightbox) { lightbox.hidden = true; startAuto(); } });
+        }
+
+        renderSlide(0);
+        startAuto();
+      }
+
+      const simZone = document.getElementById("simZone");
+      const simComuna = document.getElementById("simComuna");
+      const simBtn = document.getElementById("simBtn");
+      const simResult = document.getElementById("simResult");
+      const zoneLabel = document.getElementById("shippingZoneLabel");
+      const expressEta = document.getElementById("shipExpressEta");
+      const standardEta = document.getElementById("shipStandardEta");
+
+      function addBusinessDays(baseDate, days) {
+        const d = new Date(baseDate.getTime());
+        let added = 0;
+        while (added < days) {
+          d.setDate(d.getDate() + 1);
+          const day = d.getDay();
+          if (day !== 0 && day !== 6) added += 1;
+        }
+        return d;
+      }
+
+      function formatShortDate(d) {
+        return d.toLocaleDateString("es-CL", { weekday: "short", day: "numeric", month: "short" });
+      }
+
+      function runShippingSim() {
+        if (!simZone || !simResult) return;
+        const opt = simZone.options[simZone.selectedIndex];
+        const minDays = Number(opt.dataset.min || 2);
+        const maxDays = Number(opt.dataset.max || 5);
+        const cost = opt.dataset.cost || "A calcular";
+        const label = opt.dataset.label || opt.textContent;
+        const comuna = (simComuna && simComuna.value.trim()) ? ` (${simComuna.value.trim()})` : "";
+        const qty = Math.max(1, Number(document.getElementById("pdpQty")?.value || 1));
+
+        const now = new Date();
+        const etaMin = addBusinessDays(now, minDays);
+        const etaMax = addBusinessDays(now, maxDays);
+
+        if (zoneLabel) zoneLabel.textContent = `${label}${comuna}`;
+        if (expressEta) expressEta.textContent = minDays <= 2 ? "24–48 hrs" : `${minDays} días`;
+        if (standardEta) standardEta.textContent = `${minDays}–${maxDays} días hábiles`;
+
+        const qtyNote = qty > 1 ? ` · ${qty} unidades en un bulto` : "";
+        simResult.innerHTML =
+          `Llegada estimada para <strong>${label}${comuna}</strong>: ` +
+          `<strong>${formatShortDate(etaMin)} – ${formatShortDate(etaMax)}</strong> ` +
+          `· Costo ref.: <strong>${cost}</strong>${qtyNote}.`;
+      }
+
+      if (simBtn) simBtn.addEventListener("click", runShippingSim);
+      if (simZone) simZone.addEventListener("change", runShippingSim);
+      runShippingSim();
+
+      const toggleSpecsBtn = document.getElementById("toggleSpecsBtn");
+      const sheetCard = document.querySelector(".tech-sheet-card");
+      if (toggleSpecsBtn && sheetCard) {
+        toggleSpecsBtn.addEventListener("click", () => {
+          const expanded = sheetCard.classList.toggle("is-expanded");
+          toggleSpecsBtn.textContent = expanded ? "Ver menos información" : "Ver más información";
+        });
+      }
+
+      const viewport = document.getElementById("simViewport");
+      const simPrev = document.getElementById("simPrev");
+      const simNext = document.getElementById("simNext");
+      if (viewport && simPrev && simNext) {
+        simPrev.addEventListener("click", () => viewport.scrollBy({ left: -240, behavior: "smooth" }));
+        simNext.addEventListener("click", () => viewport.scrollBy({ left: 240, behavior: "smooth" }));
+      }
+    })();
+  </script>
+{% endblock %}

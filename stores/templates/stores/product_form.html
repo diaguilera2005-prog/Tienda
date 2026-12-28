@@ -1,0 +1,268 @@
+{% extends "stores/base.html" %}
+{% block title %}{{ title }} · Panel{% endblock %}
+{% block content %}
+  <div class="box" style="max-width:780px;margin:0 auto">
+    <h1>{{ title }}</h1>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+
+      <div class="form-grid">
+        <div class="full">
+          <label for="id_category_select" style="display:block;font-weight:700;margin-bottom:8px">
+            Categoría del producto (se verá en el catálogo):
+          </label>
+
+          <select id="id_category_select" style="width:100%;margin-bottom:10px">
+            <option value="">Selecciona una categoría...</option>
+            <option value="escritorio">Computadores de escritorio</option>
+            <option value="tv">TV</option>
+            <option value="juegos">Juegos</option>
+            <option value="accesorios">Accesorios</option>
+            <option value="consolas">Consolas</option>
+            <option value="smartphones">Smartphones</option>
+            <option value="notebooks">Notebooks</option>
+            <option value="audio">Audio</option>
+          </select>
+
+          <div class="cat-check-list" role="group" aria-label="Seleccionar categoría">
+            <label class="cat-check-row">
+              <span>Computadores de escritorio</span>
+              <input type="checkbox" class="cat-check-input" value="escritorio">
+            </label>
+            <label class="cat-check-row">
+              <span>TV</span>
+              <input type="checkbox" class="cat-check-input" value="tv">
+            </label>
+            <label class="cat-check-row">
+              <span>Juegos</span>
+              <input type="checkbox" class="cat-check-input" value="juegos">
+            </label>
+            <label class="cat-check-row">
+              <span>Accesorios</span>
+              <input type="checkbox" class="cat-check-input" value="accesorios">
+            </label>
+            <label class="cat-check-row">
+              <span>Consolas</span>
+              <input type="checkbox" class="cat-check-input" value="consolas">
+            </label>
+            <label class="cat-check-row">
+              <span>Smartphones</span>
+              <input type="checkbox" class="cat-check-input" value="smartphones">
+            </label>
+            <label class="cat-check-row">
+              <span>Notebooks</span>
+              <input type="checkbox" class="cat-check-input" value="notebooks">
+            </label>
+            <label class="cat-check-row">
+              <span>Audio</span>
+              <input type="checkbox" class="cat-check-input" value="audio">
+            </label>
+          </div>
+
+          <input type="hidden" name="category" id="id_category" value="{{ form.category.value|default:'' }}">
+          {{ form.category.errors }}
+        </div>
+
+        <p class="full">
+          {{ form.name.label_tag }}
+          {{ form.name }}
+          {{ form.name.errors }}
+        </p>
+
+        <p class="full">
+          {{ form.description.label_tag }}
+          {{ form.description }}
+          {{ form.description.errors }}
+        </p>
+
+        <div class="full" id="specsBuilder">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <strong>Agregar especificaciones rápidas</strong>
+            <button type="button" class="btn btn-ghost btn-sm" id="addSpecRowBtn">+ Fila</button>
+          </div>
+          <div id="specRowsList" style="display:grid;gap:8px;margin-bottom:10px">
+            <div style="display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px">
+              <input type="text" class="spec-key" placeholder="Ej: Marca">
+              <input type="text" class="spec-val" placeholder="Ej: Lenovo">
+              <button type="button" class="btn btn-ghost btn-sm spec-del">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="full">
+          {{ form.specs_text.label_tag }}
+          {{ form.specs_text }}
+          {{ form.specs_text.errors }}
+        </p>
+
+        <p>
+          {{ form.price.label_tag }}
+          {{ form.price }}
+          {{ form.price.errors }}
+        </p>
+
+        <p>
+          {{ form.stock.label_tag }}
+          {{ form.stock }}
+          {{ form.stock.errors }}
+        </p>
+
+        <p class="full">
+          {{ form.image.label_tag }}
+          {{ form.image }}
+          {{ form.image.errors }}
+        </p>
+
+        <p class="full">
+          {{ form.gallery_images.label_tag }}
+          {{ form.gallery_images }}
+          {{ form.gallery_images.errors }}
+        </p>
+
+        <p class="full">
+          <label>{{ form.is_active }} {{ form.is_active.label }}</label>
+          {{ form.is_active.errors }}
+        </p>
+      </div>
+
+      {% if product and product.images.all %}
+        <hr class="sep">
+        <strong>Galería actual ({{ product.images.count }})</strong>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+          {% for img in product.images.all %}
+            <img src="{{ img.image.url }}" alt="{{ img.alt_text }}" style="width:76px;height:76px;object-fit:cover;border-radius:8px;border:1px solid var(--line)">
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div style="display:flex;gap:10px;margin-top:18px">
+        <button class="btn" type="submit">Guardar</button>
+        <a class="btn btn-ghost" href="{% url 'panel:dashboard' %}">Volver</a>
+      </div>
+    </form>
+  </div>
+
+  <style>
+    .cat-check-list {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .cat-check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      user-select: none;
+    }
+    .cat-check-row:last-child { border-bottom: 0; }
+    .cat-check-row:hover { background: #f8fafc; }
+    .cat-check-input {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--ink);
+      cursor: pointer;
+      margin: 0;
+    }
+  </style>
+
+  <script>
+    (function () {
+      const hiddenCat = document.getElementById("id_category");
+      const selectCat = document.getElementById("id_category_select");
+      const checks = [...document.querySelectorAll(".cat-check-input")];
+
+      function setCategoryValue(val) {
+        if (hiddenCat) hiddenCat.value = val;
+        if (selectCat) selectCat.value = val;
+        checks.forEach((cb) => {
+          cb.checked = cb.value === val && val !== "";
+        });
+      }
+
+      if (selectCat) {
+        selectCat.addEventListener("change", () => setCategoryValue(selectCat.value));
+      }
+
+      checks.forEach((cb) => {
+        cb.addEventListener("change", () => {
+          if (cb.checked) {
+            setCategoryValue(cb.value);
+          } else if (hiddenCat && hiddenCat.value === cb.value) {
+            setCategoryValue("");
+          }
+        });
+      });
+
+      setCategoryValue(hiddenCat ? hiddenCat.value : "");
+
+      const list = document.getElementById("specRowsList");
+      const addBtn = document.getElementById("addSpecRowBtn");
+      const textarea = document.getElementById("id_specs_text");
+      if (!list || !addBtn || !textarea) return;
+
+      function escapeAttr(str) {
+        return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+      }
+
+      function syncTextarea() {
+        const lines = [];
+        list.querySelectorAll(".spec-key").forEach((keyInput, i) => {
+          const valInput = list.querySelectorAll(".spec-val")[i];
+          const k = (keyInput.value || "").trim();
+          const v = (valInput?.value || "").trim();
+          if (k && v) lines.push(`${k}: ${v}`);
+        });
+        if (lines.length) textarea.value = lines.join("\n");
+      }
+
+      function bindRow(row) {
+        row.querySelectorAll("input").forEach((inp) => inp.addEventListener("input", syncTextarea));
+        row.querySelector(".spec-del")?.addEventListener("click", () => {
+          row.remove();
+          syncTextarea();
+        });
+      }
+
+      const existingLines = textarea.value
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l && !l.startsWith("[") && l.includes(":"));
+
+      if (existingLines.length) {
+        list.innerHTML = "";
+        existingLines.forEach((line) => {
+          const [k, ...rest] = line.split(":");
+          const row = document.createElement("div");
+          row.style.cssText = "display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px";
+          row.innerHTML = `
+            <input type="text" class="spec-key" value="${escapeAttr(k.trim())}" placeholder="Ej: Marca">
+            <input type="text" class="spec-val" value="${escapeAttr(rest.join(":").trim())}" placeholder="Ej: Lenovo">
+            <button type="button" class="btn btn-ghost btn-sm spec-del">✕</button>
+          `;
+          list.appendChild(row);
+          bindRow(row);
+        });
+      } else {
+        bindRow(list.firstElementChild);
+      }
+
+      addBtn.addEventListener("click", () => {
+        const row = document.createElement("div");
+        row.style.cssText = "display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px";
+        row.innerHTML = `
+          <input type="text" class="spec-key" placeholder="Ej: Procesador">
+          <input type="text" class="spec-val" placeholder="Ej: AMD Ryzen 7">
+          <button type="button" class="btn btn-ghost btn-sm spec-del">✕</button>
+        `;
+        list.appendChild(row);
+        bindRow(row);
+      });
+    })();
+  </script>
+{% endblock %}

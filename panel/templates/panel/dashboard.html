@@ -1,0 +1,69 @@
+{% extends "stores/base.html" %}
+{% block title %}Panel Admin{% endblock %}
+{% block content %}
+  <h1>Panel de administración</h1>
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2>Productos</h2>
+      <a class="btn" href="{% url 'panel:product_create' %}">+ Agregar producto</a>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Nombre</th><th>Precio</th><th>Stock</th><th>Estado</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+          <tr>
+            <td>{{ p.name }}</td>
+            <td>${{ p.price }}</td>
+            <td>{{ p.stock }}</td>
+            <td>{% if p.is_active %}Activo{% else %}Inactivo{% endif %}</td>
+            <td>
+              <a class="btn btn-secondary" href="{% url 'panel:product_edit' p.pk %}">Editar</a>
+              <form class="inline" method="post" action="{% url 'panel:product_toggle' p.pk %}">
+                {% csrf_token %}
+                <button class="btn" type="submit">{% if p.is_active %}Desactivar{% else %}Activar{% endif %}</button>
+              </form>
+              <form class="inline" method="post" action="{% url 'panel:product_delete' p.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-danger" type="submit">Eliminar</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="box">
+    <h2>Compras y envíos</h2>
+    <table>
+      <thead>
+        <tr><th>Pedido</th><th>Comprador y contacto</th><th>Dirección</th><th>Productos</th><th>Estado</th><th>Acción</th></tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+          <tr>
+            <td>#{{ o.pk }}<br><small>${{ o.total }}</small></td>
+            <td>
+              <strong>{{ o.full_name }}</strong> ({{ o.user.username }})<br>
+              {{ o.email }}<br>
+              {{ o.phone }}
+            </td>
+            <td>{{ o.address }}, {{ o.city }}, {{ o.region }}</td>
+            <td>
+              {% for i in o.items.all %}
+                <div>{{ i.product_name }} × {{ i.quantity }}</div>
+              {% endfor %}
+            </td>
+            <td>
+              <span class="badge">{{ o.get_status_display }}</span><br>
+              <small>{{ o.tracking_code|default:"Sin código" }}</small>
+            </td>
+            <td><a class="btn" href="{% url 'panel:order_manage' o.pk %}">Gestionar envío</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}
