@@ -143,13 +143,29 @@ STORAGES = {
     },
 }
 
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
+# Email (Django 6.1 MAILERS — sin mezclar EMAIL_* en conflicto)
+EMAIL_BACKEND_NAME = os.environ.get(
+    "EMAIL_BACKEND_NAME",
+    "django.core.mail.backends.console.EmailBackend"
+    if DEBUG
+    else "django.core.mail.backends.smtp.EmailBackend",
+)
+
 MAILERS = {
     "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
+        "BACKEND": EMAIL_BACKEND_NAME,
+        "HOST": os.environ.get("EMAIL_HOST", "smtp.gmail.com"),
+        "PORT": int(os.environ.get("EMAIL_PORT", "587")),
+        "USE_TLS": os.environ.get("EMAIL_USE_TLS", "True").lower() in ("1", "true", "yes"),
+        "USERNAME": os.environ.get("EMAIL_HOST_USER", ""),
+        "PASSWORD": os.environ.get("EMAIL_HOST_PASSWORD", ""),
     },
 }
+
+DEFAULT_FROM_EMAIL = os.environ.get(
+    "DEFAULT_FROM_EMAIL",
+    os.environ.get("EMAIL_HOST_USER", "noreply@tienda.local"),
+)
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
