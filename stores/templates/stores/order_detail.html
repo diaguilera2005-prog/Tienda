@@ -3,12 +3,7 @@
 {% block content %}
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
     <h1>Detalle del pedido #{{ order.pk }}</h1>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      {% if request.user.is_staff %}
-        <a class="btn btn-secondary" href="/panel/pedidos/{{ order.pk }}/">Gestionar envío</a>
-      {% endif %}
-      <a class="btn btn-secondary" href="{% url 'stores:profile_orders' %}">Volver a mis compras</a>
-    </div>
+    <a class="btn btn-secondary" href="{% url 'stores:profile_orders' %}">Volver a mis compras</a>
   </div>
 
   <div class="checkout-layout">
