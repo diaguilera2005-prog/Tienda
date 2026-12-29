@@ -671,22 +671,8 @@ def order_detail(request, order_id):
             Order.objects.prefetch_related("items"), pk=order_id, user=request.user
         )
 
-    form = None
-    if request.user.is_staff:
-        if request.method == "POST":
-            form = OrderShippingForm(request.POST, instance=order)
-            if form.is_valid():
-                form.save()
-                messages.success(
-                    request,
-                    f"Estado y envío actualizados para el pedido #{order.pk}.",
-                )
-                return redirect("stores:order_detail", order_id=order.pk)
-        else:
-            form = OrderShippingForm(instance=order)
-
     return render(
         request,
         "stores/order_detail.html",
-        {"order": order, "form": form},
+        {"order": order},
     )

@@ -9,6 +9,7 @@
         <span class="badge">{{ order.get_status_display }}</span>
       </div>
       <p>Fecha: {{ order.created_at|date:"d/m/Y H:i" }} · Total: ${{ order.total }}</p>
+      <p>Agente / Courier: <strong>{{ order.shipping_carrier|default:"Pendiente de asignar" }}</strong></p>
       <p>Código de seguimiento: <strong>{{ order.tracking_code|default:"Pendiente de asignar" }}</strong></p>
       <ul>
         {% for item in order.items.all %}
