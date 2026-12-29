@@ -14,6 +14,7 @@ from django.urls import reverse
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 
+from panel.forms import OrderShippingForm
 from .cart import add_to_cart, build_cart_items, clear_cart, set_cart_qty
 from .forms import CheckoutForm, CustomLoginForm, ProductReviewForm, RegisterForm
 from .models import Order, OrderItem, Product, ProductReview
@@ -661,7 +662,31 @@ def profile_orders(request):
 
 @login_required
 def order_detail(request, order_id):
-    order = get_object_or_404(
-        Order.objects.prefetch_related("items"), pk=order_id, user=request.user
+    if request.user.is_staff:
+        order = get_object_or_404(
+            Order.objects.prefetch_related("items"), pk=order_id
+        )
+    else:
+        order = get_object_or_404(
+            Order.objects.prefetch_related("items"), pk=order_id, user=request.user
+        )
+
+    form = None
+    if request.user.is_staff:
+        if request.method == "POST":
+            form = OrderShippingForm(request.POST, instance=order)
+            if form.is_valid():
+                form.save()
+                messages.success(
+                    request,
+                    f"Estado y envío actualizados para el pedido #{order.pk}.",
+                )
+                return redirect("stores:order_detail", order_id=order.pk)
+        else:
+            form = OrderShippingForm(instance=order)
+
+    return render(
+        request,
+        "stores/order_detail.html",
+        {"order": order, "form": form},
     )
-    return render(request, "stores/order_detail.html", {"order": order})

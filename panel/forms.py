@@ -1,5 +1,5 @@
 from django import forms
-from stores.models import Product
+from stores.models import Order, Product
 
 CATEGORY_CHOICES = [
     ("", "Selecciona una categoría..."),
@@ -61,3 +61,23 @@ class ProductPanelForm(forms.ModelForm):
     class Meta:
         model = Product
         fields = ["name", "description", "price", "stock", "image", "is_active"]
+
+
+class OrderShippingForm(forms.ModelForm):
+    class Meta:
+        model = Order
+        fields = ["status", "shipping_carrier", "tracking_code", "shipping_notes"]
+        labels = {
+            "status": "Estado del pedido",
+            "shipping_carrier": "Courier / Transporte",
+            "tracking_code": "Código de seguimiento",
+            "shipping_notes": "Notas de envío",
+        }
+        widgets = {
+            "shipping_notes": forms.Textarea(
+                attrs={
+                    "rows": 3,
+                    "placeholder": "Ej: Despachado por Starken, entrega estimada 2 días...",
+                }
+            )
+        }

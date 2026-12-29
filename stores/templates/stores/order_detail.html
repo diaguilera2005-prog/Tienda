@@ -9,12 +9,21 @@
   <div class="checkout-layout">
     <div class="box">
       <h2>Estado y envío</h2>
-      <form method="post">
-        {% csrf_token %}
-        {{ form.non_field_errors }}
-        {{ form.as_p }}
-        <button class="btn" type="submit">Guardar cambios de envío</button>
-      </form>
+      {% if form %}
+        <form method="post">
+          {% csrf_token %}
+          {{ form.non_field_errors }}
+          {{ form.as_p }}
+          <button class="btn" type="submit">Guardar cambios de envío</button>
+        </form>
+      {% else %}
+        <dl class="payee-list">
+          <dt>Estado actual</dt><dd><span class="badge">{{ order.get_status_display }}</span></dd>
+          <dt>Courier / Transporte</dt><dd>{{ order.shipping_carrier|default:"Pendiente" }}</dd>
+          <dt>Código de seguimiento</dt><dd>{{ order.tracking_code|default:"No asignado" }}</dd>
+          <dt>Notas de envío</dt><dd>{{ order.shipping_notes|default:"Sin notas" }}</dd>
+        </dl>
+      {% endif %}
     </div>
 
     <aside class="box sticky-summary">
