@@ -14,7 +14,6 @@ from django.urls import reverse
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 
-from panel.forms import OrderShippingForm
 from .cart import add_to_cart, build_cart_items, clear_cart, set_cart_qty
 from .forms import CheckoutForm, CustomLoginForm, ProductReviewForm, RegisterForm
 from .models import Order, OrderItem, Product, ProductReview
